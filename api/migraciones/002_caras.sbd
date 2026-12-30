@@ -1,0 +1,26 @@
+-- Caras de tu gente: el catálogo de cada cuenta. Las fotos no se guardan; solo una miniatura de la
+-- cara y sus medidas (vectores), cifradas con la clave de la cuenta. Son datos biométricos.
+
+-- contenido (cifrado): {nombre, relacion, permiso: fecha en que se confirmó}
+crear tabla personas {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  contenido   texto obligatorio
+}
+indexar personas (usuario_id)
+
+-- contenido (cifrado): {miniatura: jpeg en base64, vectores: float16 en base64}
+crear tabla caras {
+  id          entero clave
+  persona_id  entero obligatorio -> personas(id) al borrar cascada
+  usuario_id  entero obligatorio
+  contenido   texto obligatorio
+}
+indexar caras (persona_id)
+indexar caras (usuario_id)
+
+-- contenido (cifrado): los pesos entrenados, a quién corresponden y cómo fue el entrenamiento
+crear tabla modelos {
+  usuario_id  entero clave -> usuarios(id) al borrar cascada
+  contenido   texto obligatorio
+}

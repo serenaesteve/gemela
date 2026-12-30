@@ -1,0 +1,24 @@
+[Unit]
+Description=Gemela, entrevistador que construye tu gemela digital (SBD embebido en /srv/gemela/datos)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gemela
+WorkingDirectory=/srv/gemela/app
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /srv/gemela/app/servidor.py --host 127.0.0.1 --puerto 8120 --datos /srv/gemela/datos --publico
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/gemela/datos
+PrivateTmp=true
+UMask=0077
+MemoryMax=800M
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

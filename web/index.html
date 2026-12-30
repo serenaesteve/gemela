@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Gemela · Te entrevista y aprende a contestar como tú</title>
+  <meta name="description" content="Un entrevistador con inteligencia artificial te va conociendo y construye tu gemela digital: contesta con tus palabras y reconoce a tu gente en las fotos.">
+  <meta name="theme-color" content="#f3f1f9">
+  <meta property="og:title" content="Gemela · Te entrevista y aprende a contestar como tú">
+  <meta property="og:description" content="Cuéntale tu vida a un entrevistador con inteligencia artificial y mira cómo se forma tu gemela digital.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gemela.serenaesteve.com/">
+  <meta property="og:image" content="https://gemela.serenaesteve.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fuentes/Gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/gemela.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body data-vista="espera">
+  <canvas id="lienzo" aria-hidden="true"></canvas>
+  <p class="oculto" id="anuncio" aria-live="polite"></p>
+
+  <header class="barra" id="barra" hidden>
+    <a class="marca" href="/" id="marca"><img src="/favicon.svg" alt="" width="32" height="32">Gemela</a>
+    <nav class="vistas" id="vistas" aria-label="Partes de la aplicación">
+      <button type="button" data-ir="entrevista">Entrevista</button>
+      <button type="button" data-ir="hablar">Hablar con ella</button>
+      <button type="button" data-ir="gente">Caras</button>
+    </nav>
+    <div class="utiles">
+      <button class="boton suave" type="button" id="abrir-sabe">Sabe <b id="total">0 %</b><span class="solo-ancho">de ti</span></button>
+      <button class="redondo" type="button" id="voz" aria-label="Voz" aria-pressed="true"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 3.500v-11L8 10z"/><path class="ondas" d="M15.500 9.500a4 4 0 0 1 0 5M18 7.500a7 7 0 0 1 0 9"/><path class="tachado" d="m16 10 4 4m0-4-4 4"/></svg></button>
+      <button class="redondo" type="button" id="abrir-cuenta" title="Tu cuenta" aria-label="Tu cuenta"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.500"/><path d="M5.500 19a6.500 6 0 0 1 13 0"/></svg></button>
+    </div>
+  </header>
+
+  <main id="escena">
+    <div class="hueco" id="hueco" role="img" aria-label="Tu gemela, un busto hecho de puntos que se completa con lo que cuentas"></div>
+
+    <section class="panel" id="v-acceso" hidden>
+      <form id="form-entrar" novalidate>
+        <h1>Cuéntame quién eres y haré una gemela que conteste como tú</h1>
+        <label>Correo<input name="correo" type="email" autocomplete="email" required></label>
+        <label>Contraseña<input name="contrasena" type="password" autocomplete="current-password" required></label>
+        <p class="aviso-form" role="alert" hidden></p>
+        <button class="boton grande" type="submit">Entrar</button>
+        <div class="otros"><button class="enlace" type="button" data-form="registro">Crear una cuenta</button><button class="enlace" type="button" data-form="recuperar">No recuerdo la contraseña</button></div>
+      </form>
+      <form id="form-registro" novalidate hidden>
+        <h1>Primera pregunta: ¿cómo te llamas?</h1>
+        <label>Nombre<input name="nombre" autocomplete="given-name" maxlength="80" required></label>
+        <label>Correo<input name="correo" type="email" autocomplete="email" required></label>
+        <label>Contraseña (8 caracteres o más)<input name="contrasena" type="password" autocomplete="new-password" required></label>
+        <p class="nota">Lo que cuentes se guarda cifrado con tu contraseña y no sale de este servidor.</p>
+        <p class="aviso-form" role="alert" hidden></p>
+        <button class="boton grande" type="submit">Crear cuenta</button>
+        <div class="otros"><button class="enlace" type="button" data-form="entrar">Ya tengo cuenta</button></div>
+      </form>
+      <form id="form-recuperar" novalidate hidden>
+        <h1>Vamos a recuperar tu cuenta</h1>
+        <label>Correo<input name="correo" type="email" autocomplete="email" required></label>
+        <label>Clave de recuperación<input name="rescate" autocomplete="off" spellcheck="false" required></label>
+        <label>Contraseña nueva<input name="nueva" type="password" autocomplete="new-password" required></label>
+        <p class="aviso-form" role="alert" hidden></p>
+        <button class="boton grande" type="submit">Cambiar contraseña</button>
+        <div class="otros"><button class="enlace" type="button" data-form="entrar">Volver</button></div>
+      </form>
+    </section>
+
+    <section class="panel" id="v-entrevista" hidden>
+      <div class="pregunta" id="caja-pregunta">
+        <p class="de-tema"><i class="punto"></i><span id="de-tema"></span></p>
+        <h1 id="pregunta" tabindex="-1"></h1>
+      </div>
+      <form class="redactor" id="form-respuesta">
+        <label class="oculto" for="respuesta">Tu respuesta</label>
+        <textarea id="respuesta" rows="3" maxlength="3000" placeholder="Contesta como si se lo contaras a alguien de confianza"></textarea>
+        <div class="pie">
+          <button class="enlace" type="button" id="otra">Otra pregunta</button>
+          <button class="redondo micro" type="button" aria-label="Contestar hablando" title="Contestar hablando" aria-pressed="false"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.500" y="4" width="5" height="10" rx="2.500"/><path d="M6.500 11.500a5.500 5.500 0 0 0 11 0M12 17v3"/></svg></button>
+          <button class="boton" type="submit">Contestar</button>
+        </div>
+      </form>
+      <div class="temas" id="temas" role="group" aria-label="Elige de qué hablar"></div>
+    </section>
+
+    <section class="panel" id="v-hablar" hidden>
+      <div class="hilo" id="hilo" tabindex="-1" role="log" aria-label="Charla con tu gemela" aria-live="off"></div>
+      <div class="ideas" id="ideas"></div>
+      <form class="redactor bajo" id="form-hablar">
+        <label class="oculto" for="mensaje">Pregúntale a tu gemela</label>
+        <textarea id="mensaje" rows="1" maxlength="500" placeholder="Pregúntale algo de ti"></textarea>
+        <button class="redondo micro" type="button" aria-label="Preguntar hablando" title="Preguntar hablando" aria-pressed="false"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.500" y="4" width="5" height="10" rx="2.500"/><path d="M6.500 11.500a5.500 5.500 0 0 0 11 0M12 17v3"/></svg></button>
+        <button class="redondo tinta" type="submit" aria-label="Preguntar" title="Preguntar"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </form>
+    </section>
+
+    <section class="panel" id="v-gente" hidden>
+      <h1>Enséñale a reconocer a tu gente</h1>
+      <p class="entrada" id="gente-entrada"></p>
+      <div class="quien" id="quien" hidden>
+        <label class="soltar" id="soltar"><input type="file" id="foto-quien" accept="image/jpeg,image/png,image/webp"><span><b>¿Quién sale en esta foto?</b> Elígela o suéltala aquí. Se mira y no se guarda.</span></label>
+        <figure id="vista-foto" hidden><div class="marco" id="marco"></div><figcaption id="dice"></figcaption></figure>
+      </div>
+      <div class="entreno" id="entreno" hidden>
+        <div><h2>Entrenamiento</h2><p id="entreno-texto"></p></div>
+        <button class="boton" type="button" id="entrenar">Entrenar</button>
+        <figure id="curva" hidden></figure>
+      </div>
+      <ul class="personas" id="personas"></ul>
+      <button class="boton suave" type="button" id="nueva-persona">Añadir a alguien</button>
+    </section>
+  </main>
+
+  <dialog class="hoja lateral" id="hoja-sabe" aria-labelledby="sabe-titulo">
+    <div class="hoja-dentro">
+      <header><h2 id="sabe-titulo">Lo que sabe de ti</h2><button class="redondo" type="button" data-cerrar aria-label="Cerrar"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></header>
+      <div class="hoja-cuerpo" id="sabe-cuerpo"></div>
+    </div>
+  </dialog>
+
+  <dialog class="hoja" id="hoja-persona" aria-labelledby="persona-titulo">
+    <form class="hoja-dentro" id="form-persona" novalidate>
+      <header><h2 id="persona-titulo">¿A quién añadimos?</h2><button class="redondo" type="button" data-cerrar aria-label="Cerrar"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></header>
+      <label>Nombre<input name="nombre" maxlength="60" autocomplete="off" required></label>
+      <label>¿Quién es para ti? (opcional)<input name="relacion" maxlength="80" autocomplete="off" placeholder="mi hermana"></label>
+      <label class="casilla"><input type="checkbox" name="permiso">Tengo su permiso para guardar su cara (o el de su familia, si es menor)</label>
+      <p class="aviso-form" role="alert" hidden></p>
+      <footer><button class="boton" type="submit">Añadir</button></footer>
+    </form>
+  </dialog>
+
+  <dialog class="hoja" id="hoja-cuenta" aria-labelledby="cuenta-titulo">
+    <div class="hoja-dentro">
+      <header><h2 id="cuenta-titulo">Tu cuenta</h2><button class="redondo" type="button" data-cerrar aria-label="Cerrar"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></header>
+      <div class="hoja-cuerpo">
+        <p class="nota" id="cuenta-correo"></p>
+        <form id="form-nombre" novalidate><label>Tu nombre y el de tu gemela<input name="nombre" maxlength="80" autocomplete="given-name"></label><p class="aviso-form" role="alert" hidden></p><button class="boton suave" type="submit">Guardar nombre</button></form>
+        <div class="voces"><h3 id="voces-titulo">Voz de tu gemela</h3>
+          <div class="tipos" role="radiogroup" aria-labelledby="voces-titulo">
+            <label><input type="radio" name="cual-voz" value="dora"><span>Dora</span></label>
+            <label><input type="radio" name="cual-voz" value="clara"><span>Clara</span></label>
+            <label><input type="radio" name="cual-voz" value="luna"><span>Luna</span></label></div></div>
+        <details><summary>Cambiar la contraseña</summary><form id="form-clave" novalidate>
+          <label>La de ahora<input name="actual" type="password" autocomplete="current-password"></label>
+          <label>La nueva<input name="nueva" type="password" autocomplete="new-password"></label>
+          <p class="aviso-form" role="alert" hidden></p><button class="boton suave" type="submit">Cambiar contraseña</button></form></details>
+        <details><summary>Qué se guarda</summary><p>Tus respuestas, tus charlas y el catálogo de caras van cifrados con una clave que solo se abre con tu contraseña, tu clave de recuperación o tu sesión. De las fotos de tu gente se guardan una miniatura de la cara y sus medidas, nunca la foto entera. La inteligencia artificial y la voz funcionan en este mismo servidor, y el audio del micrófono no se guarda.</p>
+          <p><a href="/api/exportar" download>Descargar todo lo mío</a></p></details>
+        <details><summary>Borrar la cuenta</summary><form id="form-baja" novalidate>
+          <label>Contraseña<input name="contrasena" type="password" autocomplete="current-password"></label>
+          <p class="aviso-form" role="alert" hidden></p><button class="boton peligro" type="submit">Borrar mi cuenta</button></form></details>
+      </div>
+      <footer><button class="boton suave" type="button" id="salir">Salir</button></footer>
+    </div>
+  </dialog>
+
+  <dialog class="hoja" id="modal-rescate" aria-labelledby="rescate-titulo">
+    <div class="hoja-dentro">
+      <h2 id="rescate-titulo">Guarda esta clave</h2>
+      <p>Si olvidas la contraseña, es la única forma de abrir tu cuenta. Solo la verás ahora.</p>
+      <p class="clave" id="clave-rescate"></p>
+      <button class="boton suave" type="button" id="copiar-rescate">Copiar</button>
+      <label class="casilla"><input type="checkbox" id="rescate-guardada">La he guardado</label>
+      <footer><button class="boton" type="button" id="rescate-listo" disabled>Empezar la entrevista</button></footer>
+    </div>
+  </dialog>
+
+  <dialog class="hoja" id="modal-confirmar" aria-labelledby="confirmar-titulo">
+    <form class="hoja-dentro" method="dialog">
+      <h2 id="confirmar-titulo"></h2><p id="confirmar-texto"></p>
+      <footer><button class="boton suave" value="no">Cancelar</button><button class="boton peligro" value="si" id="confirmar-si"></button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

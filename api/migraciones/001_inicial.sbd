@@ -1,0 +1,62 @@
+-- Gemela: cuentas, lo que cada persona cuenta en la entrevista y las charlas con su gemela.
+-- Todo lo que se cuenta va cifrado con la clave de esa persona (AES-256-GCM).
+
+crear tabla ajustes {
+  clave  texto clave
+  valor  texto obligatorio
+}
+
+crear tabla usuarios {
+  id               entero clave
+  correo           texto(120) unico obligatorio
+  nombre           texto(80) obligatorio comprobar longitud(nombre) >= 1
+  hash_contrasena  texto obligatorio
+  clave_contrasena texto obligatorio
+  clave_rescate    texto obligatorio
+  creado_en        fechahora
+  ultimo_acceso    fechahora
+}
+
+crear tabla sesiones {
+  token_hash  texto clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  clave       texto obligatorio
+  expira_en   fechahora obligatorio
+}
+indexar sesiones (usuario_id)
+
+-- contenido (cifrado): {tema, pregunta, respuesta, clave, origen: entrevista|pendiente|correccion}
+crear tabla respuestas {
+  id           entero clave
+  usuario_id   entero obligatorio -> usuarios(id) al borrar cascada
+  contenido    texto obligatorio
+  creado_en    fechahora
+  cambiado_en  fechahora
+}
+indexar respuestas (usuario_id)
+
+-- contenido (cifrado): por dónde va la entrevista
+-- {n, actual: {clave, tema, texto, vuelta, origen}, saltadas: [claves], tema: elegido o nada}
+crear tabla entrevistas {
+  usuario_id  entero clave -> usuarios(id) al borrar cascada
+  contenido   texto obligatorio
+}
+
+-- contenido (cifrado): lo que alguien preguntó a la gemela y no supo contestar {pregunta, tema}
+crear tabla pendientes {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  contenido   texto obligatorio
+}
+indexar pendientes (usuario_id)
+
+-- extra (cifrado): de qué respuestas sale lo que dijo la gemela
+crear tabla mensajes {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  rol         texto(10) obligatorio comprobar rol en ["persona", "gemela"]
+  texto       texto obligatorio
+  extra       texto
+  creado_en   fechahora
+}
+indexar mensajes (usuario_id)
